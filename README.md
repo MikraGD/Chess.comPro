@@ -6,6 +6,25 @@ A feature-rich, **100% static** chess web app built with vanilla HTML/CSS/JS (ES
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Supabase](https://img.shields.io/badge/Backend-Supabase-3ECF8E?logo=supabase)](https://supabase.com)
 
+![Stars](https://img.shields.io/github/stars/MikraGD/Chess.comPro?style=social)
+![Forks](https://img.shields.io/github/forks/MikraGD/Chess.comPro?style=social)
+![Issues](https://img.shields.io/github/issues/MikraGD/Chess.comPro)
+![Last Commit](https://img.shields.io/github/last-commit/MikraGD/Chess.comPro)
+
+### 📊 Repository Stats
+
+<p align="center">
+  <img src="https://api.star-history.com/svg?repos=MikraGD/Chess.comPro&type=Date" alt="Star History Chart" width="600" />
+</p>
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=MikraGD&repo=Chess.comPro&layout=pie&theme=tokyonight&hide_border=true" alt="Language Breakdown" width="400" />
+</p>
+
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=MikraGD&repo=Chess.comPro&show_icons=true&theme=tokyonight&hide_border=true&count_private=true" alt="Repo Stats" width="480" />
+</p>
+
 ---
 
 ## ✨ Features
