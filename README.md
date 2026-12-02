@@ -49,7 +49,7 @@ A feature-rich, **100% static** chess web app built with vanilla HTML/CSS/JS (ES
 
 - **Virtual Wallet** — Balance, virtual cards, transaction history
 - **PayWall** — Automatic gate on premium features
-- **Secret Code** — `MIKRA` unlocks Diamond 😉
+  # This is a joke to chess.com with their paywall, MikraPay lets you top ups for free! So dont worry :)
 
 ### 🎨 Themes & UX
 - **5 Themes**: Green (classic), Wood, Blue, Charcoal, Neon
