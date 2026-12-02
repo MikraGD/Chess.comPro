@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Reset Password - Chess.com Pro</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2381B64C'><path d='M12 2a3.2 3.2 0 0 0-2 5.7C8.7 8.4 7.8 9.6 7.8 11c0 .9.4 1.8 1.1 2.4-2 .8-3.4 2.5-3.4 4.6h13c0-2.1-1.4-3.8-3.4-4.6.7-.6 1.1-1.5 1.1-2.4 0-1.4-.9-2.6-2.2-3.3A3.2 3.2 0 0 0 12 2zM4.5 19.5h15V22h-15z'/>">
+<link rel="stylesheet" href="../../css/styles.css">
+<style>
+:root { --auth-width: 380px; }
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+}
+.auth-card {
+  width: 100%;
+  max-width: var(--auth-width);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.auth-header { text-align: center; margin-bottom: 28px; }
+.auth-logo {
+  width: 56px; height: 56px; margin: 0 auto 16px;
+  border-radius: 12px; background: linear-gradient(135deg, var(--green), #45753c);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(129,182,76,0.3);
+}
+.auth-logo svg { width: 32px; height: 32px; fill: #fff; }
+.auth-title { font-size: 24px; font-weight: 900; margin: 0 0 6px; }
+.auth-sub { color: var(--mut); font-size: 14px; margin: 0; }
+.field { margin-bottom: 16px; }
+.field-label {
+  display: block; font-size: 12px; font-weight: 700; color: var(--mut);
+  margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.field-input {
+  width: 100%; background: var(--card); border: 2px solid var(--line);
+  border-radius: 8px; padding: 12px 14px; color: #fff; font-size: 15px; font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(129,182,76,0.15); }
+.field-input::placeholder { color: #6d6b69; }
+.field-error { display: none; font-size: 11px; color: #ff7a6e; margin-top: 4px; }
+.field-error.show { display: block; }
+.btn-auth {
+  width: 100%; padding: 14px; font-size: 16px; font-weight: 800;
+  border-radius: 8px; margin-top: 8px;
+}
+.btn-auth:disabled { opacity: 0.6; cursor: not-allowed; }
+.auth-footer { text-align: center; margin-top: 20px; font-size: 13px; color: var(--mut); }
+.auth-footer a { color: var(--green); font-weight: 700; text-decoration: none; }
+.auth-footer a:hover { text-decoration: underline; }
+#authToast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #1c1b19; border: 1px solid #3b3935; padding: 12px 20px;
+  border-radius: 10px; font-weight: 600; font-size: 13.5px;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.65); display: none; z-index: 1000; max-width: 90vw;
+}
+#authToast.show { display: block; animation: toastIn 0.25s ease-out; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.spinner {
+  display: inline-block; width: 18px; height: 18px; border: 2px solid transparent;
+  border-top-color: currentColor; border-radius: 50%; animation: spin 0.8s linear infinite;
+  margin-right: 8px; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <header class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3.2 3.2 0 0 0-2 5.7C8.7 8.4 7.8 9.6 7.8 11c0 .9.4 1.8 1.1 2.4-2 .8-3.4 2.5-3.4 4.6h13c0-2.1-1.4-3.8-3.4-4.6.7-.6 1.1-1.5 1.1-2.4 0-1.4-.9-2.6-2.2-3.3A3.2 3.2 0 0 0 12 2zM4.5 19.5h15V22h-15z"/></svg>
+      </div>
+      <h1 class="auth-title">Reset Password</h1>
+      <p class="auth-sub">Enter your new password below</p>
+    </header>
+
+    <form id="formReset">
+      <div class="field">
+        <label class="field-label" for="newPassword">New Password</label>
+        <input type="password" class="field-input" id="newPassword" placeholder="••••••••" autocomplete="new-password" required minlength="6">
+        <div class="field-error" id="errNewPass"></div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="confirmPassword">Confirm Password</label>
+        <input type="password" class="field-input" id="confirmPassword" placeholder="••••••••" autocomplete="new-password" required>
+        <div class="field-error" id="errConfirm"></div>
+      </div>
+      <button type="submit" class="btn-green btn-auth" id="btnResetSubmit">Update Password</button>
+    </form>
+
+    <footer class="auth-footer">
+      <a href="login.html">← Back to Sign In</a>
+    </footer>
+  </div>
+</div>
+
+<div id="authToast"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage, storageKey: 'chess-pro-auth' },
+});
+
+const els = {
+  form: document.getElementById('formReset'),
+  newPass: document.getElementById('newPassword'),
+  confirmPass: document.getElementById('confirmPassword'),
+  errNew: document.getElementById('errNewPass'),
+  errConfirm: document.getElementById('errConfirm'),
+  btn: document.getElementById('btnResetSubmit'),
+  toast: document.getElementById('authToast'),
+};
+
+function showToast(msg, isError = false) {
+  els.toast.textContent = msg;
+  els.toast.style.background = isError ? '#2a1a1a' : '#1c1b19';
+  els.toast.style.borderColor = isError ? '#ff7a6e44' : '#3b3935';
+  els.toast.classList.add('show');
+  setTimeout(() => els.toast.classList.remove('show'), 3500);
+}
+function setLoading(btn, loading) {
+  if (loading) { btn.dataset.originalText = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span>Updating...'; btn.disabled = true; }
+  else { btn.innerHTML = btn.dataset.originalText || btn.textContent; btn.disabled = false; }
+}
+function showError(el, msg) { el.textContent = msg; el.classList.add('show'); }
+function clearErrors() { [els.errNew, els.errConfirm].forEach(e => { e.textContent = ''; e.classList.remove('show'); }); }
+
+async function handleReset(e) {
+  e.preventDefault();
+  clearErrors();
+
+  const pass = els.newPass.value;
+  const confirm = els.confirmPass.value;
+
+  if (!pass) { showError(els.errNew, 'Password is required'); return; }
+  if (pass.length < 6) { showError(els.errNew, 'Password must be at least 6 characters'); return; }
+  if (pass !== confirm) { showError(els.errConfirm, 'Passwords do not match'); return; }
+
+  setLoading(els.btn, true);
+
+  try {
+    const { error } = await supabase.auth.updateUser({ password: pass });
+    if (error) throw error;
+    showToast('Password updated! Redirecting...');
+    setTimeout(() => window.location.href = 'login.html', 1000);
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    setLoading(els.btn, false);
+  }
+}
+
+els.form.addEventListener('submit', handleReset);
+</script>
+</body>
+</html>

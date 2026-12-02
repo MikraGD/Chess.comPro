@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sign In - Chess.com Pro</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2381B64C'><path d='M12 2a3.2 3.2 0 0 0-2 5.7C8.7 8.4 7.8 9.6 7.8 11c0 .9.4 1.8 1.1 2.4-2 .8-3.4 2.5-3.4 4.6h13c0-2.1-1.4-3.8-3.4-4.6.7-.6 1.1-1.5 1.1-2.4 0-1.4-.9-2.6-2.2-3.3A3.2 3.2 0 0 0 12 2zM4.5 19.5h15V22h-15z'/>">
+<link rel="stylesheet" href="../../css/styles.css">
+<style>
+:root {
+  --auth-width: 380px;
+}
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+}
+.auth-card {
+  width: 100%;
+  max-width: var(--auth-width);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.auth-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.auth-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--green), #45753c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(129,182,76,0.3);
+}
+.auth-logo svg { width: 32px; height: 32px; fill: #fff; }
+.auth-title { font-size: 24px; font-weight: 900; margin: 0 0 6px; }
+.auth-sub { color: var(--mut); font-size: 14px; margin: 0; }
+
+/* Tabs */
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.auth-tab {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mut);
+  background: transparent;
+  transition: all 0.15s;
+}
+.auth-tab.active {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(129,182,76,0.3);
+}
+
+/* Forms */
+.auth-form { display: none; }
+.auth-form.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.field { margin-bottom: 16px; }
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mut);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.field-input {
+  width: 100%;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #fff;
+  font-size: 15px;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(129,182,76,0.15);
+}
+.field-input::placeholder { color: #6d6b69; }
+.field-error {
+  display: none;
+  font-size: 11px;
+  color: #ff7a6e;
+  margin-top: 4px;
+}
+.field-error.show { display: block; }
+
+/* Buttons */
+.btn-auth {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.btn-auth:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Divider */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+}
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Guest button */
+.btn-guest {
+  background: var(--card);
+  color: var(--mut);
+  border: 2px solid var(--line);
+}
+.btn-guest:hover {
+  background: var(--card-hover);
+  border-color: #555;
+  color: #fff;
+}
+
+/* Footer */
+.auth-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.auth-footer a { color: var(--green); font-weight: 700; text-decoration: none; }
+.auth-footer a:hover { text-decoration: underline; }
+
+/* Toast (reuse) */
+#authToast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1c1b19;
+  border: 1px solid #3b3935;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.65);
+  display: none;
+  z-index: 1000;
+  max-width: 90vw;
+}
+#authToast.show {
+  display: block;
+  animation: toastIn 0.25s ease-out;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+/* Loading spinner */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <header class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3.2 3.2 0 0 0-2 5.7C8.7 8.4 7.8 9.6 7.8 11c0 .9.4 1.8 1.1 2.4-2 .8-3.4 2.5-3.4 4.6h13c0-2.1-1.4-3.8-3.4-4.6.7-.6 1.1-1.5 1.1-2.4 0-1.4-.9-2.6-2.2-3.3A3.2 3.2 0 0 0 12 2zM4.5 19.5h15V22h-15z"/></svg>
+      </div>
+      <h1 class="auth-title">Welcome to Chess.com Pro</h1>
+      <p class="auth-sub">Sign in to track rating, unlock puzzles & play online</p>
+    </header>
+
+    <nav class="auth-tabs" role="tablist">
+      <button class="auth-tab active" role="tab" data-tab="email" aria-selected="true">Email</button>
+      <button class="auth-tab" role="tab" data-tab="guest" aria-selected="false">Guest</button>
+    </nav>
+
+    <!-- Email/Password Form -->
+    <form class="auth-form active" id="formEmail" role="tabpanel" aria-labelledby="tab-email">
+      <div class="field">
+        <label class="field-label" for="email">Email</label>
+        <input type="email" class="field-input" id="email" placeholder="you@example.com" autocomplete="email" required>
+        <div class="field-error" id="errEmail"></div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <input type="password" class="field-input" id="password" placeholder="••••••••" autocomplete="current-password" required>
+        <div class="field-error" id="errPass"></div>
+      </div>
+      <button type="submit" class="btn-green btn-auth" id="btnEmailSubmit">Sign In</button>
+      <p style="margin:12px 0 0;font-size:12px;color:var(--mut);text-align:center;">
+        <a href="#" id="linkForgot" style="color:var(--green);">Forgot password?</a>
+      </p>
+      <p style="margin:8px 0 0;font-size:12px;color:var(--mut);text-align:center;">
+        No account? <a href="#" id="linkSignup" style="color:var(--green);">Sign up</a>
+      </p>
+    </form>
+
+    <!-- Guest Form -->
+    <form class="auth-form" id="formGuest" role="tabpanel" aria-labelledby="tab-guest" hidden>
+      <div class="field">
+        <label class="field-label" for="guestName">Display Name</label>
+        <input type="text" class="field-input" id="guestName" placeholder="Guest_1234" maxlength="20" autocomplete="username">
+        <div class="field-error" id="errGuest"></div>
+      </div>
+      <div class="divider">or continue anonymously</div>
+      <button type="submit" class="btn-guest btn-auth" id="btnGuestSubmit">Play as Guest</button>
+    </form>
+
+    <footer class="auth-footer">
+      By continuing, you agree to our <a href="#">Terms of Service</a> & <a href="#">Privacy Policy</a>
+    </footer>
+  </div>
+</div>
+
+<div id="authToast"></div>
+
+<!-- Supabase JS SDK (CDN) -->
+<script type="module" src="../../js/auth.js"></script>
+</body>
+</html>

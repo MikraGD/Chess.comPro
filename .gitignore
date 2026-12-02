@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Development scripts (keep core files)
+add_nav_handler.py
+build_pieces.js
+fetch_pieces.js
+fix_duplicates.py
+fix_subscription.py
+generate_app.js
+mega_patch.py
+split_files.py
+test_app_logic.js
+test_engine_search.js
+
+# Backup files
+index.backup.html
+claudeNov-30-20-56-40.txt
+READMECLAUDE.md
+
+# SpecStory
+.specstory/
+
+# Server (optional - keep if deploying separately)
+# server/
+
+# Python cache
+__pycache__/
+*.pyc
