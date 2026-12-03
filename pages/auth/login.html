@@ -6,6 +6,8 @@
 <title>Sign In - Chess.com Pro</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2381B64C'><path d='M12 2a3.2 3.2 0 0 0-2 5.7C8.7 8.4 7.8 9.6 7.8 11c0 .9.4 1.8 1.1 2.4-2 .8-3.4 2.5-3.4 4.6h13c0-2.1-1.4-3.8-3.4-4.6.7-.6 1.1-1.5 1.1-2.4 0-1.4-.9-2.6-2.2-3.3A3.2 3.2 0 0 0 12 2zM4.5 19.5h15V22h-15z'/>">
 <link rel="stylesheet" href="../../css/styles.css">
+<!-- Cloudflare Turnstile -->
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 :root {
   --auth-width: 380px;
@@ -226,6 +228,12 @@
         <label class="field-label" for="password">Password</label>
         <input type="password" class="field-input" id="password" placeholder="••••••••" autocomplete="current-password" required>
         <div class="field-error" id="errPass"></div>
+      </div>
+      <!-- Turnstile widget (shown only in signup mode) -->
+      <div class="field" id="turnstileContainer" style="display:none;">
+        <label class="field-label">Verification</label>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGe2KrTmOH49vsEx" data-theme="dark" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired"></div>
+        <div class="field-error" id="errTurnstile"></div>
       </div>
       <button type="submit" class="btn-green btn-auth" id="btnEmailSubmit">Sign In</button>
       <p style="margin:12px 0 0;font-size:12px;color:var(--mut);text-align:center;">

@@ -29,6 +29,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 let currentUser = null;
 let authInitialized = false;
 let isSignUpMode = false;
+let turnstileToken = null;
 
 // ============================================================================
 // DOM ELEMENTS
@@ -47,9 +48,11 @@ const els = {
   linkSignup: document.getElementById('linkSignup'),
   linkLogin: document.getElementById('linkLogin'),
   linkLoginContainer: document.getElementById('linkLoginContainer'),
+  turnstileContainer: document.getElementById('turnstileContainer'),
   errEmail: document.getElementById('errEmail'),
   errPass: document.getElementById('errPass'),
   errGuest: document.getElementById('errGuest'),
+  errTurnstile: document.getElementById('errTurnstile'),
   toast: document.getElementById('authToast'),
 };
 
@@ -81,10 +84,48 @@ function showError(el, msg) {
 }
 
 function clearErrors() {
-  [els.errEmail, els.errPass, els.errGuest].forEach(e => {
-    e.textContent = '';
-    e.classList.remove('show');
+  [els.errEmail, els.errPass, els.errGuest, els.errTurnstile].forEach(e => {
+    if (e) {
+      e.textContent = '';
+      e.classList.remove('show');
+    }
   });
+}
+
+// Turnstile callbacks
+function onTurnstileSuccess(token) {
+  turnstileToken = token;
+  if (els.errTurnstile) {
+    els.errTurnstile.textContent = '';
+    els.errTurnstile.classList.remove('show');
+  }
+}
+
+function onTurnstileExpired() {
+  turnstileToken = null;
+  if (els.errTurnstile) {
+    showError(els.errTurnstile, 'Verification expired. Please try again.');
+  }
+}
+
+// Verify Turnstile token via Supabase Edge Function
+async function verifyTurnstile(token) {
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/verify-turnstile`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({ token }),
+    });
+
+    const data = await response.json();
+    return data.success === true;
+  } catch (err) {
+    console.error('Turnstile verification failed:', err);
+    return false;
+  }
 }
 
 function switchTab(tabName) {
@@ -108,12 +149,24 @@ function setAuthMode(signUp) {
     els.linkLoginContainer.hidden = false;
     els.linkSignup.hidden = true;
     els.linkForgot.closest('p').hidden = true;
+    els.turnstileContainer.style.display = 'block';
+    // Render Turnstile widget if not already rendered
+    if (window.turnstile && !window._turnstileRendered) {
+      window.turnstile.render('#turnstileContainer .cf-turnstile', {
+        sitekey: '0x4AAAAAAGe2KrTmOH49vsEx',
+        theme: 'dark',
+        callback: onTurnstileSuccess,
+        'expired-callback': onTurnstileExpired,
+      });
+      window._turnstileRendered = true;
+    }
   } else {
     els.btnEmailSubmit.textContent = 'Sign In';
     els.btnCreateAccount.hidden = false;
     els.linkLoginContainer.hidden = true;
     els.linkSignup.hidden = false;
     els.linkForgot.closest('p').hidden = false;
+    els.turnstileContainer.style.display = 'none';
   }
   clearErrors();
 }
@@ -197,8 +250,28 @@ async function handleEmailSubmit(e) {
 
   try {
     if (isSignUpMode) {
+      // Verify Turnstile token for signup
+      if (!turnstileToken) {
+        showError(els.errTurnstile, 'Please complete the verification');
+        setLoading(els.btnEmailSubmit, false);
+        return;
+      }
+
+      const verified = await verifyTurnstile(turnstileToken);
+      if (!verified) {
+        showError(els.errTurnstile, 'Verification failed. Please try again.');
+        // Reset Turnstile
+        if (window.turnstile) {
+          window.turnstile.reset();
+        }
+        turnstileToken = null;
+        setLoading(els.btnEmailSubmit, false);
+        return;
+      }
+
       await signUpWithEmail(email, password);
       showToast('Account created! Check email to confirm.');
+      turnstileToken = null; // Reset after successful signup
     } else {
       await signInWithEmail(email, password);
       showToast('Welcome back! Redirecting...');

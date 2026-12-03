@@ -1,0 +1,3 @@
+[functions.verify-turnstile]
+verify_jwt = false
+import_map = "./functions/verify-turnstile/import_map.json"
