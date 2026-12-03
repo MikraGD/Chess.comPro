@@ -28,6 +28,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 // ============================================================================
 let currentUser = null;
 let authInitialized = false;
+let isSignUpMode = false;
 
 // ============================================================================
 // DOM ELEMENTS
@@ -41,8 +42,11 @@ const els = {
   guestName: document.getElementById('guestName'),
   btnEmailSubmit: document.getElementById('btnEmailSubmit'),
   btnGuestSubmit: document.getElementById('btnGuestSubmit'),
+  btnCreateAccount: document.getElementById('btnCreateAccount'),
   linkForgot: document.getElementById('linkForgot'),
   linkSignup: document.getElementById('linkSignup'),
+  linkLogin: document.getElementById('linkLogin'),
+  linkLoginContainer: document.getElementById('linkLoginContainer'),
   errEmail: document.getElementById('errEmail'),
   errPass: document.getElementById('errPass'),
   errGuest: document.getElementById('errGuest'),
@@ -94,6 +98,24 @@ function switchTab(tabName) {
   els.formGuest.hidden = tabName !== 'guest';
   els.formEmail.classList.toggle('active', tabName === 'email');
   els.formGuest.classList.toggle('active', tabName === 'guest');
+}
+
+function setAuthMode(signUp) {
+  isSignUpMode = signUp;
+  if (signUp) {
+    els.btnEmailSubmit.textContent = 'Create Account';
+    els.btnCreateAccount.hidden = true;
+    els.linkLoginContainer.hidden = false;
+    els.linkSignup.hidden = true;
+    els.linkForgot.closest('p').hidden = true;
+  } else {
+    els.btnEmailSubmit.textContent = 'Sign In';
+    els.btnCreateAccount.hidden = false;
+    els.linkLoginContainer.hidden = true;
+    els.linkSignup.hidden = false;
+    els.linkForgot.closest('p').hidden = false;
+  }
+  clearErrors();
 }
 
 // ============================================================================
@@ -174,44 +196,28 @@ async function handleEmailSubmit(e) {
   setLoading(els.btnEmailSubmit, true);
 
   try {
-    // Try sign in first
-    await signInWithEmail(email, password);
-    showToast('Welcome back! Redirecting...');
-    setTimeout(() => navigateToApp(), 800);
-  } catch (err) {
-    // If user not found, offer sign up
-    if (err.message.includes('Invalid login credentials') || err.message.includes('User not found')) {
-      showError(els.errPass, 'Invalid email or password. <a href="#" id="inlineSignup">Create account?</a>');
-      document.getElementById('inlineSignup')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        handleSignUpClick();
-      });
+    if (isSignUpMode) {
+      await signUpWithEmail(email, password);
+      showToast('Account created! Check email to confirm.');
     } else {
-      showToast(err.message, true);
+      await signInWithEmail(email, password);
+      showToast('Welcome back! Redirecting...');
+      setTimeout(() => navigateToApp(), 800);
     }
-  } finally {
-    setLoading(els.btnEmailSubmit, false);
-  }
-}
-
-async function handleSignUpClick() {
-  const email = els.email.value.trim();
-  const password = els.password.value;
-
-  if (!email || !password) {
-    showToast('Enter email and password first', true);
-    return;
-  }
-
-  setLoading(els.btnEmailSubmit, true);
-  try {
-    await signUpWithEmail(email, password);
-    showToast('Account created! Check email to confirm.');
   } catch (err) {
     showToast(err.message, true);
   } finally {
     setLoading(els.btnEmailSubmit, false);
   }
+}
+
+function handleCreateAccountClick() {
+  setAuthMode(true);
+}
+
+function handleBackToLoginClick(e) {
+  e.preventDefault();
+  setAuthMode(false);
 }
 
 async function handleForgotClick(e) {
@@ -281,11 +287,16 @@ async function initAuth() {
   els.formEmail.addEventListener('submit', handleEmailSubmit);
   els.formGuest.addEventListener('submit', handleGuestSubmit);
 
+  // Auth mode buttons
+  els.btnCreateAccount.addEventListener('click', handleCreateAccountClick);
+  els.linkLogin.addEventListener('click', handleBackToLoginClick);
+
   // Links
   els.linkForgot.addEventListener('click', handleForgotClick);
+  // linkSignup now toggles mode (kept for backward compat)
   els.linkSignup.addEventListener('click', (e) => {
     e.preventDefault();
-    handleSignUpClick();
+    setAuthMode(true);
   });
 
   // Enter key in guest name
